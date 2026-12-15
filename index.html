@@ -43,6 +43,17 @@ font:700 10.6cqw/1 Hand,"Segoe Print",cursive;color:var(--digit);cursor:pointer;
 .c.g{background:var(--ochre);color:#fbf4e4;cursor:default}
 .c.pop{animation:pop .22s ease-out}
 .gw{position:relative;touch-action:none}
+.sun{position:absolute;z-index:3;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;cursor:grab;touch-action:none;
+background:radial-gradient(circle,#fff8d0 0 22%,#ffd23c 45%,#ff9f1a 62%,#ffb30000 64%),repeating-conic-gradient(#ffc83c 0 12deg,#0000 0 30deg);
+filter:drop-shadow(0 0 10px #ffd54a);animation:sunspin 14s linear infinite}
+@keyframes sunspin{to{rotate:360deg}}
+.gw:has(.sun:not([hidden])) .grid{background-image:radial-gradient(circle at var(--sx) var(--sy),#fff3b0 0,#0000 70%)}
+.c.sf{position:relative}
+.c.sf .fr{display:grid;place-items:center;width:100%;height:100%;opacity:0;transform:scale(.3) rotate(-60deg);transition:.35s cubic-bezier(.3,1.5,.5,1)}
+.c.sf.on .fr{opacity:1;transform:none}
+.c.sf .bk{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 40% 40%,#6f9a3a,#2f5418 75%);box-shadow:inset 0 0 0 2px #24420f;transform:rotate(var(--fa));transition:.35s}
+.c.sf .bk::before{content:"";position:absolute;right:-14%;top:18%;width:34%;height:64%;border-radius:50%;background:#f4c430;box-shadow:inset -2px 0 0 #c58a0e}
+.c.sf.on .bk{opacity:0;transform:rotate(var(--fa)) scale(.3)}
 .gw.tilt{transition:transform .12s ease-out;transform-style:preserve-3d;box-shadow:0 18px 30px #000a}
 .bx.wide{grid-column:1/-1;aspect-ratio:auto;min-height:92px;flex-direction:row;gap:14px}
 .c.g.eg{background:var(--paper);color:#7a5a20;cursor:default}
@@ -138,7 +149,7 @@ background:radial-gradient(circle,#f6d77af2,#d8b45ef0 45%,#3d1c10f5);color:#2a14
   </div>
   <p class="hint" id="hint" hidden></p>
   <div class="box">
-    <div class="gw" id="gw"><div class="grid" id="grid" role="grid" aria-label="Поле судоку"></div><div class="dark" id="dark" hidden></div><div class="glare" id="glare" hidden></div></div>
+    <div class="gw" id="gw"><div class="grid" id="grid" role="grid" aria-label="Поле судоку"></div><div class="dark" id="dark" hidden></div><div class="glare" id="glare" hidden></div><div class="sun" id="sun" hidden aria-label="Солнце, тащи по краю поля"></div></div>
     <div class="pad" id="pad"></div>
     <div class="win" id="win" aria-live="polite"><div id="winIn"></div></div>
   </div>
@@ -172,7 +183,7 @@ const CH=[
  {t:'Прихожая',keep:38,s:'d',item:'Старый ключ',note:'Ключ от кабинета и записка: «Медальон лежал в кабинете до девяти вечера, я проверяла. — А.»'},
  {t:'Кабинет',keep:30,s:'d',rule:'jig',item:'Пустой футляр',note:'Футляр открыт аккуратно, без единой царапины. Вор знал, где лежит ключ, и не спешил.',hint:'Кто-то переставил мебель: вместо квадратов кривые комнаты. В каждой комнате цифры от 1 до 9.'},
  {t:'Библиотека',keep:34,s:'s',item:'Обрывок письма',note:'«…в среду приедет оценщик, мистер Хоббс, и медальон уедет в город…» Кто-то не хотел, чтобы он уехал.',hint:'Вместо цифр здесь знаки.'},
- {t:'Оранжерея',keep:33,s:'f',item:'Садовые перчатки',note:'Перчатки садовника Тома в свежей земле. Весь вечер под дождём он чинил теплицу — его видели из окна кухни.',hint:'Вместо цифр цветы девяти цветов.'},
+ {t:'Оранжерея',keep:32,s:'f',fx:'sun',item:'Садовые перчатки',note:'Перчатки садовника Тома в свежей земле. Весь вечер под дождём он чинил теплицу — его видели из окна кухни.',hint:'Подсказки — подсолнухи: цветок виден, только когда смотрит на солнце. Тащи ☀ пальцем по краю поля. Жёлтый краешек показывает, куда смотрит цветок.'},
  {t:'Кухня',keep:32,s:'d',fx:'dark',item:'Огарок свечи',note:'В девять в доме погас свет. Огарок от свечи из буфетной, а ключ от буфетной есть только у кухарки Марты и у дворецкого.',hint:'Свет погас. Води пальцем или мышкой по полю — туда светит фонарик.'},
  {t:'Гостиная',keep:28,s:'d',rule:'x',item:'Остановленные часы',note:'Часы встали в 21:12. Племянник Эдвард уверяет, что играл на рояле, но рояль заперт ещё с осени. Он лжёт… но о чём?',hint:'Стрелки крест-накрест: обе диагонали тоже содержат цифры от 1 до 9.'},
  {t:'Чердак',keep:29,s:'r',item:'Серебряная пуговица',note:'Под окном чердака — серебряная пуговица с ливреи. Такие пришиты только к парадной форме прислуги.',hint:'Старый сундук: цифры здесь римские.'},
@@ -239,10 +250,10 @@ function isSolved(){const b=G.board;if(b.includes(0))return false;
 function draw(){
   const rule=ch?.rule;
   grid.className='grid'+(rule==='jig'?' jig':'');
-  grid.innerHTML=G.board.map((v,i)=>`<button class="c${G.givens[i]?' g':''}${i===last?' pop':''}${rule==='x'&&(i%10===0||(i%8===0&&i&&i<80))?' dg':''}${rule==='eo'&&G.par[i]?' ev':''}${rule==='jig'?' r'+(JIG[i]%2):''}${G.eng&&G.eng[i]?' eg':''}"${rule==='jig'?` style="box-shadow:${jb(i)}"`:''} data-i="${i}" role="gridcell" aria-label="Строка ${(i/9|0)+1}, столбец ${i%9+1}, ${v?name(v):'пусто'}"${G.givens[i]?' aria-disabled="true"':''}${G.eng&&G.eng[i]?` data-d="${G.eng[i]}"`:''}>${G.eng&&G.eng[i]?`<span>${glyph(v)}</span>`:glyph(v)}</button>`).join('');
-  if(G.eng)applyTilt();
+  grid.innerHTML=G.board.map((v,i)=>`<button class="c${G.givens[i]?' g':''}${i===last?' pop':''}${rule==='x'&&(i%10===0||(i%8===0&&i&&i<80))?' dg':''}${rule==='eo'&&G.par[i]?' ev':''}${rule==='jig'?' r'+(JIG[i]%2):''}${G.eng&&G.eng[i]?' eg':''}${G.face&&G.face[i]>=0?' sf':''}"${rule==='jig'?` style="box-shadow:${jb(i)}"`:''} data-i="${i}" role="gridcell" aria-label="Строка ${(i/9|0)+1}, столбец ${i%9+1}, ${v?name(v):'пусто'}"${G.givens[i]?' aria-disabled="true"':''}${G.eng&&G.eng[i]?` data-d="${G.eng[i]}"`:''}>${G.eng&&G.eng[i]?`<span>${glyph(v)}</span>`:G.face&&G.face[i]>=0?`<span class="fr">${glyph(v)}</span><i class="bk" style="--fa:${G.face[i]*45}deg"></i>`:glyph(v)}</button>`).join('');
+  if(G.eng)applyTilt();if(G.face)applySun();
   pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>{const left=9-used(n);
-    return `<button data-v="${n}" class="${n===cur?'on':''}${left?'':' out'}" aria-pressed="${n===cur}" aria-label="${name(n)}, осталось ${left}">${glyph(n)}<small>${ch?.fx==='tilt'?'':left||''}</small></button>`}).join('')
+    return `<button data-v="${n}" class="${n===cur?'on':''}${left?'':' out'}" aria-pressed="${n===cur}" aria-label="${name(n)}, осталось ${left}">${glyph(n)}<small>${ch?.fx==='tilt'||ch?.fx==='sun'?'':left||''}</small></button>`}).join('')
     +`<button class="x${cur===0?' on':''}" data-v="0" aria-pressed="${cur===0}">Стереть</button>`;
   last=-1}
 
@@ -279,12 +290,14 @@ function openGame(k){key=k;const n=k==='free'?0:+k.slice(1);ch=n?CH[n-1]:null;
   if(ch&&S.prog[k]&&S.prog[k].v!==VER(n))delete S.prog[k];
   if(!S.prog[k]){let g;
     if(ch){const m=make(ch.keep,7919*n+4051,ch.rule);g={givens:m.p,board:m.p.slice(),t:0,v:VER(n),par:m.par};
+      if(ch.fx==='sun'){R=seeded(n*53+11);g.face=m.p.map(v=>v?R()*8|0:-1);R=Math.random}
       if(ch.fx==='tilt'){R=seeded(n*31+7);g.eng=Array(81).fill(0);const gi=rnd([...Array(81).keys()].filter(i=>m.p[i]));gi.slice(0,gi.length-4).forEach((i,k)=>g.eng[i]=1+k%8);R=Math.random}
       if(ch.s==='l'){g.map=[''];for(let k2=0;k2<9;k2++)g.map[m.s[36+k2]]=WORD[k2]}}
     else{const m=make(+$('lvl').value);g={givens:m.p,board:m.p.slice(),t:0,lvl:$('lvl').value}}
     S.prog[k]=g;save()}
   G=S.prog[k];if(!ch&&G.lvl)$('lvl').value=G.lvl;
   setRules(ch?.rule,G.par);$('dark').hidden=ch?.fx!=='dark';
+  sunA=-Math.PI/2;$('sun').hidden=ch?.fx!=='sun';
   tilt={x:0,y:0};$('glare').hidden=ch?.fx!=='tilt';$('gw').classList.toggle('tilt',ch?.fx==='tilt');applyTilt();
   cur=-1;solved=false;win.classList.remove('on');
   $('gTitle').textContent=ch?`${n}. ${ch.t}`:'Свободная игра';
@@ -330,8 +343,22 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('dlg').hidden
 window.__sd={get G(){return G},solve(){const b=G.givens.slice();fill(b);return b},open:openGame};
 window.appBack=()=>{if(!$('dlg').hidden){closeDlg();return true}if(mode==='game'){showCase();return true}return false};
 
+// ── оранжерея: подсолнухи ──
+let sunA=-Math.PI/2,sdrag=false;
+function applySun(){if(ch?.fx!=='sun'||!G.face)return;const g=$('gw'),W=g.clientWidth,H=g.clientHeight,cxp=W/2,cyp=H/2;
+  const c=Math.cos(sunA),sn=Math.sin(sunA),t=Math.min(W/2/Math.abs(c||1e-9),H/2/Math.abs(sn||1e-9));
+  const sx=cxp+c*t,sy=cyp+sn*t,sun=$('sun');sun.style.left=sx+'px';sun.style.top=sy+'px';
+  g.style.setProperty('--sx',sx+'px');g.style.setProperty('--sy',sy+'px');
+  grid.querySelectorAll('.c.sf').forEach(el=>{const i=+el.dataset.i,px=el.offsetLeft+el.offsetWidth/2,py=el.offsetTop+el.offsetHeight/2;
+    const a=Math.atan2(sy-py,sx-px),f=G.face[i]*Math.PI/4;el.classList.toggle('on',Math.cos(a-f)>.88)})}
+const sunEl=$('sun');
+sunEl.addEventListener('pointerdown',e=>{sdrag=true;sunEl.setPointerCapture(e.pointerId);e.preventDefault()});
+sunEl.addEventListener('pointermove',e=>{if(!sdrag)return;const r=$('gw').getBoundingClientRect();
+  sunA=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2);applySun()});
+sunEl.addEventListener('pointerup',()=>{sdrag=false});
+addEventListener('resize',()=>{if(ch?.fx==='sun')applySun()});
 // ── стол с гравировкой ──
-const VER=n=>n===10?4:2;
+const VER=n=>n===10?4:n===4?3:2;
 let tilt={x:0,y:0},gyro={x:0,y:0},tdrag=null,tmoved=false,g0=null;
 const DIRS=[...Array(9)].map((_,k)=>k?[Math.cos((k-1)*Math.PI/4),Math.sin((k-1)*Math.PI/4)]:[0,0]);
 const clampT=v=>Math.max(-26,Math.min(26,v));
