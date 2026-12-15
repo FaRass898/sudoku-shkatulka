@@ -45,8 +45,8 @@ font:700 10.6cqw/1 Hand,"Segoe Print",cursive;color:var(--digit);cursor:pointer;
 .gw{position:relative;touch-action:none}
 .gw.tilt{transition:transform .12s ease-out;transform-style:preserve-3d;box-shadow:0 18px 30px #000a}
 .bx.wide{grid-column:1/-1;aspect-ratio:auto;min-height:92px;flex-direction:row;gap:14px}
-.c.eg{background:linear-gradient(170deg,#ece4d0,#ddd2b6);cursor:default}
-.c.eg span{color:#7a5a20;opacity:var(--o,.05);text-shadow:var(--sx,0) var(--sy,0) 0 #fff9,calc(var(--sx,0)*-1) calc(var(--sy,0)*-1) 0 #0005;transition:opacity .15s}
+.c.g.eg{background:var(--paper);color:#7a5a20;cursor:default}
+.c.eg span{color:#7a5a20;opacity:var(--o,0);text-shadow:var(--sx,0) var(--sy,0) 0 #fff9,calc(var(--sx,0)*-1) calc(var(--sy,0)*-1) 0 #0005;transition:opacity .15s}
 .glare{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#fff8 0,#fff0 45%)}
 .grid.jig::after{display:none}
 .c.r1:not(.g){background:#e0d5bb}
@@ -178,7 +178,7 @@ const CH=[
  {t:'Чердак',keep:29,s:'r',item:'Серебряная пуговица',note:'Под окном чердака — серебряная пуговица с ливреи. Такие пришиты только к парадной форме прислуги.',hint:'Старый сундук: цифры здесь римские.'},
  {t:'Комната Марты',keep:22,s:'d',rule:'eo',item:'Письмо сестре',note:'Марта весь вечер писала сестре, на листе время: 21:00–21:30. А Эдвард, оказывается, тайком курил в саду — вот о чём он лгал.',hint:'В клетках с кружком только чётные цифры, в остальных только нечётные.'},
  {t:'Буфетная',keep:30,s:'l',item:'Фамильный медальон',note:'Медальон спрятан в серебряном кофейнике. Средний ряд этой шкатулки назвал вора.',hint:'Вместо цифр буквы. Средний ряд хранит тайну.'},
- {t:'Письменный стол',keep:32,s:'d',fx:'tilt',item:'Серебряная лупа',note:'В потайном ящике стола — серебряная лупа с гравировкой «Лучшему сыщику». Тётушка Агата знала, что ты справишься.',hint:'Часть цифр выцарапана на столе и видна только под углом. Наклоняй стол пальцем (или сам телефон) — свет их проявит.'}];
+ {t:'Письменный стол',keep:26,s:'d',fx:'tilt',item:'Серебряная лупа',note:'В потайном ящике стола — серебряная лупа с гравировкой «Лучшему сыщику». Тётушка Агата знала, что ты справишься.',hint:'Почти все цифры выцарапаны на столе — их не видно. Каждая проявляется только под своим углом: наклоняй стол пальцем (или телефон) до упора в разные стороны.'}];
 const JIG=[0,0,1,1,1,2,2,2,2,0,0,0,1,1,1,2,2,2,3,0,0,0,1,1,1,2,2,3,0,4,4,4,5,5,5,5,3,3,3,4,4,4,5,5,5,3,3,3,3,4,4,4,5,8,6,6,7,7,7,8,8,5,8,6,6,6,7,7,7,8,8,8,6,6,6,6,7,7,7,8,8];
 const BOX=[...Array(81)].map((_,i)=>(i/27|0)*3+((i%9)/3|0));
 const FC=['','#d33b3b','#f08a24','#f2cf2e','#3fa34d','#2bb3b1','#2f62d6','#8a45c9','#ef6fb0','#7a4a22'];
@@ -242,7 +242,7 @@ function draw(){
   grid.innerHTML=G.board.map((v,i)=>`<button class="c${G.givens[i]?' g':''}${i===last?' pop':''}${rule==='x'&&(i%10===0||(i%8===0&&i&&i<80))?' dg':''}${rule==='eo'&&G.par[i]?' ev':''}${rule==='jig'?' r'+(JIG[i]%2):''}${G.eng&&G.eng[i]?' eg':''}"${rule==='jig'?` style="box-shadow:${jb(i)}"`:''} data-i="${i}" role="gridcell" aria-label="Строка ${(i/9|0)+1}, столбец ${i%9+1}, ${v?name(v):'пусто'}"${G.givens[i]?' aria-disabled="true"':''}${G.eng&&G.eng[i]?` data-d="${G.eng[i]}"`:''}>${G.eng&&G.eng[i]?`<span>${glyph(v)}</span>`:glyph(v)}</button>`).join('');
   if(G.eng)applyTilt();
   pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>{const left=9-used(n);
-    return `<button data-v="${n}" class="${n===cur?'on':''}${left?'':' out'}" aria-pressed="${n===cur}" aria-label="${name(n)}, осталось ${left}">${glyph(n)}<small>${left||''}</small></button>`}).join('')
+    return `<button data-v="${n}" class="${n===cur?'on':''}${left?'':' out'}" aria-pressed="${n===cur}" aria-label="${name(n)}, осталось ${left}">${glyph(n)}<small>${ch?.fx==='tilt'?'':left||''}</small></button>`}).join('')
     +`<button class="x${cur===0?' on':''}" data-v="0" aria-pressed="${cur===0}">Стереть</button>`;
   last=-1}
 
@@ -279,7 +279,7 @@ function openGame(k){key=k;const n=k==='free'?0:+k.slice(1);ch=n?CH[n-1]:null;
   if(ch&&S.prog[k]&&S.prog[k].v!==VER(n))delete S.prog[k];
   if(!S.prog[k]){let g;
     if(ch){const m=make(ch.keep,7919*n+4051,ch.rule);g={givens:m.p,board:m.p.slice(),t:0,v:VER(n),par:m.par};
-      if(ch.fx==='tilt'){R=seeded(n*31+7);g.eng=Array(81).fill(0);const gi=rnd([...Array(81).keys()].filter(i=>m.p[i]));gi.slice(0,15).forEach((i,k)=>g.eng[i]=1+k%8);R=Math.random}
+      if(ch.fx==='tilt'){R=seeded(n*31+7);g.eng=Array(81).fill(0);const gi=rnd([...Array(81).keys()].filter(i=>m.p[i]));gi.slice(0,gi.length-4).forEach((i,k)=>g.eng[i]=1+k%8);R=Math.random}
       if(ch.s==='l'){g.map=[''];for(let k2=0;k2<9;k2++)g.map[m.s[36+k2]]=WORD[k2]}}
     else{const m=make(+$('lvl').value);g={givens:m.p,board:m.p.slice(),t:0,lvl:$('lvl').value}}
     S.prog[k]=g;save()}
@@ -331,7 +331,7 @@ window.__sd={get G(){return G},solve(){const b=G.givens.slice();fill(b);return b
 window.appBack=()=>{if(!$('dlg').hidden){closeDlg();return true}if(mode==='game'){showCase();return true}return false};
 
 // ── стол с гравировкой ──
-const VER=n=>n===10?3:2;
+const VER=n=>n===10?4:2;
 let tilt={x:0,y:0},gyro={x:0,y:0},tdrag=null,tmoved=false,g0=null;
 const DIRS=[...Array(9)].map((_,k)=>k?[Math.cos((k-1)*Math.PI/4),Math.sin((k-1)*Math.PI/4)]:[0,0]);
 const clampT=v=>Math.max(-26,Math.min(26,v));
@@ -341,7 +341,7 @@ function applyTilt(){if(ch?.fx!=='tilt'){$('gw').style.transform='';return}
   const lx=ty/26,ly=-tx/26;  // куда наклонён стол: вправо (+x), вверх (+y)
   $('glare').style.setProperty('--gx',(50-lx*45)+'%');$('glare').style.setProperty('--gy',(50+ly*45)+'%');
   grid.querySelectorAll('.c.eg').forEach(el=>{const d=DIRS[+el.dataset.d],dot=lx*d[0]+ly*d[1];
-    const o=Math.max(0,Math.min(1,(dot-.42)/.33));el.style.setProperty('--o',(.05+o*.95).toFixed(2));
+    const o=Math.max(0,Math.min(1,(dot-.72)/.2));el.style.setProperty('--o',(o*o).toFixed(2));
     el.style.setProperty('--sx',(-lx*1.5).toFixed(2)+'px');el.style.setProperty('--sy',(ly*1.5).toFixed(2)+'px')})}
 const gwEl=$('gw');
 gwEl.addEventListener('pointerdown',e=>{if(ch?.fx!=='tilt')return;tdrag={x:e.clientX,y:e.clientY,tx:tilt.x,ty:tilt.y};tmoved=false});
