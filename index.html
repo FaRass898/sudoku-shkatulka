@@ -116,7 +116,7 @@ background:radial-gradient(circle,#f6d77af2,#d8b45ef0 45%,#3d1c10f5);color:#2a14
 
 <section id="caseV">
   <h1>Дело о пропавшем медальоне</h1>
-  <p class="sub">Из поместья тётушки Агаты пропал фамильный медальон. Всё, что она успела заметить, тётушка заперла в девять шкатулок. Открой их по порядку и узнай, кто вор.</p>
+  <p class="sub">Из поместья тётушки Агаты пропал фамильный медальон. Всё, что она успела заметить, тётушка заперла в девять шкатулок. Открывай их в любом порядке и узнай, кто вор.</p>
   <div class="shelf" id="shelf"></div>
   <p class="prog" id="prog"></p>
   <div class="row">
@@ -289,7 +289,7 @@ function showCase(){mode='case';$('gameV').hidden=true;$('caseV').hidden=false;
   $('shelf').innerHTML=CH.map((c,i)=>{const n=i+1;
     if(n in S.done)return`<button class="bx open" data-n="${n}"><b>${n}</b>${c.item}<i>${fmt(S.done[n])}</i></button>`;
     if(i===next)return`<button class="bx next" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`;
-    return`<div class="bx lock" aria-label="Шкатулка ${n} заперта">${LOCK}<span>${c.t}</span></div>`}).join('');
+    return`<button class="bx" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`}).join('');
   $('prog').textContent=done===9?'Дело закрыто! Все девять шкатулок открыты.':`Открыто шкатулок: ${done} из 9`;
   $('sndB').textContent=S.snd?'Звук: вкл':'Звук: выкл'}
 
