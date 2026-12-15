@@ -1,0 +1,1 @@
+{"name": "Судоку в шкатулке", "short_name": "Судоку", "start_url": ".", "display": "standalone", "orientation": "portrait", "background_color": "#2a1610", "theme_color": "#2a1610", "icons": [{"src": "icon180.png", "sizes": "180x180", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}
