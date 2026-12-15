@@ -43,6 +43,19 @@ font:700 10.6cqw/1 Hand,"Segoe Print",cursive;color:var(--digit);cursor:pointer;
 .c.g{background:var(--ochre);color:#fbf4e4;cursor:default}
 .c.pop{animation:pop .22s ease-out}
 .gw{position:relative;touch-action:none}
+.bx.wide{grid-column:1/-1;aspect-ratio:auto;min-height:92px;flex-direction:row;gap:14px}
+.cxw{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;gap:6px 6px;touch-action:none}
+.rh{position:relative;height:calc(var(--h)*3 + 10px);perspective:1000px;overflow:visible}
+.rh::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#2a1610f0,#0000 28%,#0000 72%,#2a1610f0)}
+.ring{position:absolute;left:50%;top:5px;width:var(--w);height:calc(var(--h)*3);margin-left:calc(var(--w)/-2);transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.25,.5,1)}
+.cxw.drag .ring{transition:none}
+.face{position:absolute;inset:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border-block:3px solid #111;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 1px #c9a24a55}
+.face.bl{border-left:4px solid #111}.face.br{border-right:4px solid #111}
+.face .c{aspect-ratio:auto;font-size:calc(var(--h)*.8);padding-top:.1em}
+.rb{height:calc(var(--h)*3);border-radius:10px;border:2px solid var(--brass2);background:linear-gradient(90deg,#9c7a30,#efd892 50%,#9c7a30);font:700 30px/1 Georgia,serif;color:#2a1a0c;cursor:pointer;box-shadow:0 3px 0 #0007}
+.rb:active{transform:translateY(2px);box-shadow:none}
+.vr{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#d9c49a;font-style:italic;font-size:14px}
+.vr .btn{min-width:64px}
 .grid.jig::after{display:none}
 .c.r1:not(.g){background:#e0d5bb}
 .c.dg:not(.g){background:#d6dde0}.c.g.dg{background:#93702a}
@@ -134,6 +147,7 @@ background:radial-gradient(circle,#f6d77af2,#d8b45ef0 45%,#3d1c10f5);color:#2a14
   <p class="hint" id="hint" hidden></p>
   <div class="box">
     <div class="gw" id="gw"><div class="grid" id="grid" role="grid" aria-label="Поле судоку"></div><div class="dark" id="dark" hidden></div></div>
+    <div class="cxw" id="cx" hidden></div>
     <div class="pad" id="pad"></div>
     <div class="win" id="win" aria-live="polite"><div id="winIn"></div></div>
   </div>
@@ -172,7 +186,8 @@ const CH=[
  {t:'Гостиная',keep:28,s:'d',rule:'x',item:'Остановленные часы',note:'Часы встали в 21:12. Племянник Эдвард уверяет, что играл на рояле, но рояль заперт ещё с осени. Он лжёт… но о чём?',hint:'Стрелки крест-накрест: обе диагонали тоже содержат цифры от 1 до 9.'},
  {t:'Чердак',keep:29,s:'r',item:'Серебряная пуговица',note:'Под окном чердака — серебряная пуговица с ливреи. Такие пришиты только к парадной форме прислуги.',hint:'Старый сундук: цифры здесь римские.'},
  {t:'Комната Марты',keep:22,s:'d',rule:'eo',item:'Письмо сестре',note:'Марта весь вечер писала сестре, на листе время: 21:00–21:30. А Эдвард, оказывается, тайком курил в саду — вот о чём он лгал.',hint:'В клетках с кружком только чётные цифры, в остальных только нечётные.'},
- {t:'Буфетная',keep:30,s:'l',item:'Фамильный медальон',note:'Медальон спрятан в серебряном кофейнике. Средний ряд этой шкатулки назвал вора.',hint:'Вместо цифр буквы. Средний ряд хранит тайну.'}];
+ {t:'Буфетная',keep:30,s:'l',item:'Фамильный медальон',note:'Медальон спрятан в серебряном кофейнике. Средний ряд этой шкатулки назвал вора.',hint:'Вместо цифр буквы. Средний ряд хранит тайну.'},
+ {t:'Криптекс',keep:40,s:'d',fx:'cx',item:'Серебряная лупа',note:'Внутри криптекса — серебряная лупа с гравировкой «Лучшему сыщику». Тётушка Агата знала, что ты справишься.',hint:'3D-криптекс: кольца сдвинуты. Крути их стрелками, чтобы в столбцах не было повторов, а сам криптекс — пальцем.'}];
 const JIG=[0,0,1,1,1,2,2,2,2,0,0,0,1,1,1,2,2,2,3,0,0,0,1,1,1,2,2,3,0,4,4,4,5,5,5,5,3,3,3,4,4,4,5,5,5,3,3,3,3,4,4,4,5,8,6,6,7,7,7,8,8,5,8,6,6,6,7,7,7,8,8,8,6,6,6,6,7,7,7,8,8];
 const BOX=[...Array(81)].map((_,i)=>(i/27|0)*3+((i%9)/3|0));
 const FC=['','#d33b3b','#f08a24','#f2cf2e','#3fa34d','#2bb3b1','#2f62d6','#8a45c9','#ef6fb0','#7a4a22'];
@@ -227,13 +242,16 @@ function name(v){const st=ch?ch.s:'d';return st==='s'?SHN[v]:st==='f'?FN[v]:st==
 function jb(i){const r=i/9|0,c=i%9,k=JIG[i],w='3px',z='#111',o=[];
   if(r>0&&JIG[i-9]!==k)o.push(`inset 0 ${w} 0 ${z}`);if(r<8&&JIG[i+9]!==k)o.push(`inset 0 -${w} 0 ${z}`);
   if(c>0&&JIG[i-1]!==k)o.push(`inset ${w} 0 0 ${z}`);if(c<8&&JIG[i+1]!==k)o.push(`inset -${w} 0 0 ${z}`);return o.join(',')||'none'}
-function isSolved(){const b=G.board;if(b.includes(0))return false;
+const m3=x=>((x%3)+3)%3;
+function isSolved(){let b=G.board;if(b.includes(0))return false;
+  if(ch?.fx==='cx'){b=[...Array(81)].map((_,i)=>{const r=i/9|0,p=i%9;return G.board[r*9+(p+3*m3(G.off[r/3|0]))%9]})}
   for(let i=0;i<81;i++){const v=b[i];b[i]=0;const g=ok(b,i,v);b[i]=v;if(!g)return false}return true}
 
 function draw(){
   const rule=ch?.rule;
+  if(ch?.fx==='cx')draw3d();else{
   grid.className='grid'+(rule==='jig'?' jig':'');
-  grid.innerHTML=G.board.map((v,i)=>`<button class="c${G.givens[i]?' g':''}${i===last?' pop':''}${rule==='x'&&(i%10===0||(i%8===0&&i&&i<80))?' dg':''}${rule==='eo'&&G.par[i]?' ev':''}${rule==='jig'?' r'+(JIG[i]%2):''}"${rule==='jig'?` style="box-shadow:${jb(i)}"`:''} data-i="${i}" role="gridcell" aria-label="Строка ${(i/9|0)+1}, столбец ${i%9+1}, ${v?name(v):'пусто'}"${G.givens[i]?' aria-disabled="true"':''}>${glyph(v)}</button>`).join('');
+  grid.innerHTML=G.board.map((v,i)=>`<button class="c${G.givens[i]?' g':''}${i===last?' pop':''}${rule==='x'&&(i%10===0||(i%8===0&&i&&i<80))?' dg':''}${rule==='eo'&&G.par[i]?' ev':''}${rule==='jig'?' r'+(JIG[i]%2):''}"${rule==='jig'?` style="box-shadow:${jb(i)}"`:''} data-i="${i}" role="gridcell" aria-label="Строка ${(i/9|0)+1}, столбец ${i%9+1}, ${v?name(v):'пусто'}"${G.givens[i]?' aria-disabled="true"':''}>${glyph(v)}</button>`).join('')}
   pad.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>{const left=9-used(n);
     return `<button data-v="${n}" class="${n===cur?'on':''}${left?'':' out'}" aria-pressed="${n===cur}" aria-label="${name(n)}, осталось ${left}">${glyph(n)}<small>${left||''}</small></button>`}).join('')
     +`<button class="x${cur===0?' on':''}" data-v="0" aria-pressed="${cur===0}">Стереть</button>`;
@@ -264,7 +282,7 @@ function finish(){solved=true;const t=G.t;snd('win');
   if(ch){const best=S.done[n];S.done[n]=best!=null?Math.min(best,t):t;delete S.prog[key];
     h=`${KEY}<h2>Шкатулка открыта</h2><h3>Улика: ${ch.item}</h3><p>${ch.note}</p>`+
       (n===9?`<p><b>${FINAL}</b></p>`:'')+`<p style="font-style:normal">Время: ${fmt(t)}</p><div class="row">`+
-      (n<9?`<button data-go="next">Следующая шкатулка</button>`:'')+`<button data-go="case">К делу</button></div>`}
+      (n<CH.length?`<button data-go="next">Следующая шкатулка</button>`:'')+`<button data-go="case">К делу</button></div>`}
   else{delete S.prog.free;h=`${KEY}<h2>Шкатулка открыта</h2><p>Головоломка решена за ${fmt(t)}.</p><div class="row"><button data-go="free">Новая головоломка</button></div>`}
   save();$('winIn').innerHTML=h;win.classList.add('on');$('winIn').querySelector('button')?.focus()}
 
@@ -272,11 +290,13 @@ function openGame(k){key=k;const n=k==='free'?0:+k.slice(1);ch=n?CH[n-1]:null;
   if(ch&&S.prog[k]&&S.prog[k].v!==2)delete S.prog[k];
   if(!S.prog[k]){let g;
     if(ch){const m=make(ch.keep,7919*n+4051,ch.rule);g={givens:m.p,board:m.p.slice(),t:0,v:2,par:m.par};
+      if(ch.fx==='cx')g.off=[1,0,2];
       if(ch.s==='l'){g.map=[''];for(let k2=0;k2<9;k2++)g.map[m.s[36+k2]]=WORD[k2]}}
     else{const m=make(+$('lvl').value);g={givens:m.p,board:m.p.slice(),t:0,lvl:$('lvl').value}}
     S.prog[k]=g;save()}
   G=S.prog[k];if(!ch&&G.lvl)$('lvl').value=G.lvl;
   setRules(ch?.rule,G.par);$('dark').hidden=ch?.fx!=='dark';
+  $('gw').hidden=ch?.fx==='cx';$('cx').hidden=ch?.fx!=='cx';cxB=null;view=-160;
   cur=-1;solved=false;win.classList.remove('on');
   $('gTitle').textContent=ch?`${n}. ${ch.t}`:'Свободная игра';
   $('hint').hidden=!(ch&&ch.hint);$('hint').textContent=ch?.hint||'';
@@ -286,11 +306,11 @@ function openGame(k){key=k;const n=k==='free'?0:+k.slice(1);ch=n?CH[n-1]:null;
 
 function showCase(){mode='case';$('gameV').hidden=true;$('caseV').hidden=false;
   const done=Object.keys(S.done).length,next=CH.findIndex((c,i)=>!((i+1) in S.done));
-  $('shelf').innerHTML=CH.map((c,i)=>{const n=i+1;
-    if(n in S.done)return`<button class="bx open" data-n="${n}"><b>${n}</b>${c.item}<i>${fmt(S.done[n])}</i></button>`;
-    if(i===next)return`<button class="bx next" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`;
-    return`<button class="bx" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`}).join('');
-  $('prog').textContent=done===9?'Дело закрыто! Все девять шкатулок открыты.':`Открыто шкатулок: ${done} из 9`;
+  $('shelf').innerHTML=CH.map((c,i)=>{const n=i+1,W=n===10?' wide':'';
+    if(n in S.done)return`<button class="bx open${W}" data-n="${n}"><b>${n}</b>${c.item}<i>${fmt(S.done[n])}</i></button>`;
+    if(i===next)return`<button class="bx next${W}" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`;
+    return`<button class="bx${W}" data-n="${n}"><b>${n}</b>${c.t}<i>${S.prog['c'+n]?'продолжить':'открыть'}</i></button>`}).join('');
+  $('prog').textContent=done===CH.length?'Все десять шкатулок открыты! Начать заново?':done>=9&&!(10 in S.done)?'Дело закрыто! Осталась шкатулка-криптекс.':`Открыто шкатулок: ${done} из ${CH.length}`;
   $('sndB').textContent=S.snd?'Звук: вкл':'Звук: выкл'}
 
 function dialog(h){$('card').innerHTML=h;$('dlg').hidden=false;$('card').querySelector('button')?.focus()}
@@ -307,7 +327,7 @@ $('card').addEventListener('click',e=>{const a=e.target.closest('button')?.datas
   if(a==='close')closeDlg();
   if(a==='restart'){S.done={};Object.keys(S.prog).forEach(k=>{if(k!=='free')delete S.prog[k]});save();closeDlg();showCase()}});
 $('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
-$('prog').addEventListener('click',()=>{if(Object.keys(S.done).length===9)dialog(`<h3>Начать дело заново?</h3><p>Все шкатулки снова закроются.</p><div class="row"><button data-a="restart">Да, заново</button><button data-a="close">Нет</button></div>`)});
+$('prog').addEventListener('click',()=>{if(Object.keys(S.done).length===CH.length)dialog(`<h3>Начать дело заново?</h3><p>Все шкатулки снова закроются.</p><div class="row"><button data-a="restart">Да, заново</button><button data-a="close">Нет</button></div>`)});
 $('freeB').addEventListener('click',()=>openGame('free'));
 $('sndB').addEventListener('click',()=>{S.snd=!S.snd;save();showCase();snd('pick')});
 $('backB').addEventListener('click',showCase);
@@ -321,6 +341,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('dlg').hidden
 window.__sd={get G(){return G},solve(){const b=G.givens.slice();fill(b);return b},open:openGame};
 window.appBack=()=>{if(!$('dlg').hidden){closeDlg();return true}if(mode==='game'){showCase();return true}return false};
 
+// ── 3D-криптекс ──
+let cxB=null,view=-160,drag=null,dragged=false;const cx=$('cx');
+function cxDims(){const W=Math.max(200,cx.clientWidth-80),w=Math.min(W/2.9,110),h=w*.64;
+  cx.style.setProperty('--w',w+'px');cx.style.setProperty('--h',h+'px');cx.style.setProperty('--R',(w/(2*Math.tan(Math.PI/9))-1)+'px')}
+function buildCx(){let h='';
+  for(let b=0;b<3;b++){h+=`<button class="rb" data-ring="${b}" data-d="-1" aria-label="Кольцо ${b+1} влево">‹</button><div class="rh"><div class="ring" id="ring${b}">`;
+    for(let c=0;c<9;c++){h+=`<div class="face${c%3===0?' bl':''}${c%3===2?' br':''}" style="transform:rotateY(${c*40}deg) translateZ(var(--R))">`;
+      for(let r=b*3;r<b*3+3;r++)h+=`<button class="c" data-i="${r*9+c}"></button>`;h+='</div>'}
+    h+=`</div></div><button class="rb" data-ring="${b}" data-d="1" aria-label="Кольцо ${b+1} вправо">›</button>`}
+  h+=`<div class="vr"><button class="btn" data-v="-1" aria-label="Повернуть криптекс влево">◀</button><span>крути криптекс пальцем</span><button class="btn" data-v="1" aria-label="Повернуть криптекс вправо">▶</button></div>`;
+  cx.innerHTML=h;cxB=key;cxDims()}
+function rings(){for(let b=0;b<3;b++)$('ring'+b).style.transform=`rotateY(${view-G.off[b]*120}deg)`}
+function draw3d(){if(cxB!==key)buildCx();
+  cx.querySelectorAll('.c').forEach(el=>{const i=+el.dataset.i,v=G.board[i];el.className='c'+(G.givens[i]?' g':'')+(i===last?' pop':'');el.innerHTML=glyph(v);
+    el.setAttribute('aria-label',v?name(v):'пусто')});rings()}
+function spin(b,d){if(solved)return;G.off[b]-=d;snd('pick');rings();save();if(isSolved())finish()}
+cx.addEventListener('pointerdown',e=>{if(e.target.closest('.rb,.vr'))return;drag={x:e.clientX,v:view};dragged=false});
+cx.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(!dragged&&Math.abs(dx)>8){dragged=true;cx.classList.add('drag')}if(dragged){view=drag.v+dx*.45;rings()}});
+addEventListener('pointerup',()=>{if(!drag)return;drag=null;cx.classList.remove('drag');if(dragged){view=Math.round(view/40)*40;rings()}});
+cx.addEventListener('click',e=>{if(dragged){dragged=false;return}
+  const rb=e.target.closest('.rb');if(rb){spin(+rb.dataset.ring,+rb.dataset.d);return}
+  const vb=e.target.closest('.vr button');if(vb){view+=40*vb.dataset.v;rings();return}
+  const c=e.target.closest('.c');if(c)tap(+c.dataset.i)});
+addEventListener('resize',()=>{if(!cx.hidden)cxDims()});
 const gw=$('gw'),dark=$('dark');
 function light(e){if(dark.hidden)return;const r=gw.getBoundingClientRect();dark.style.setProperty('--lx',(e.clientX-r.left)+'px');dark.style.setProperty('--ly',(e.clientY-r.top)+'px')}
 gw.addEventListener('pointermove',light);gw.addEventListener('pointerdown',light);
